@@ -1,4 +1,3 @@
-
 # CareerPath AI
 
 ## Intelligent Career Recommendation and Explainable Skill Gap Analysis System
@@ -26,6 +25,8 @@ CareerPath AI provides a structured platform for career exploration, helping stu
 - PDF report export
 - Responsive web interface
 - Automated application testing
+- Machine learning model comparison
+- Reproducible synthetic dataset generation
 
 ## Technology Stack
 
@@ -62,9 +63,70 @@ The model uses seven self-assessed input features rated from 1 to 5:
 6. Business interest
 7. Design interest
 
+## Dataset Information
+
+The project supports both compatible custom datasets and automatically generated synthetic demonstration datasets.
+
+### Original Prototype Dataset
+
+| Property | Value |
+|---|---:|
+| Original records | 20 |
+| Unique records | 19 |
+| Duplicate records | 1 |
+| Input features | 7 |
+| Career categories | 4 |
+| Rating scale | 1 to 5 |
+
+### Synthetic Demonstration Dataset
+
+A dataset generator is included to allow developers to reproduce the application without accessing the original dataset.
+
+| Property | Value |
+|---|---:|
+| Total synthetic profiles | 200 |
+| Samples per career | 50 |
+| Career categories | 4 |
+| Input features | 7 |
+| Rating scale | 1 to 5 |
+| Random seed | 42 |
+| Duplicate input profiles | 0 |
+
+The synthetic dataset generator creates balanced student assessment profiles using predefined career-specific rating patterns and randomized variations.
+
+### Generate Demo Dataset
+
+```bash
+python generate_demo_dataset.py
+```
+
+The generated dataset will be saved at:
+
+```text
+dataset/student_career_dataset.csv
+```
+
+The generator will not overwrite an existing dataset.
+
+To generate a separate demonstration dataset while preserving the original dataset, use:
+
+```bash
+python generate_demo_dataset.py --output dataset/demo_student_career_dataset.csv
+```
+
+The training script uses `dataset/student_career_dataset.csv` by default.
+
+### Dataset Disclaimer
+
+The generated dataset contains artificial demonstration profiles and does not contain real student assessment records.
+
+It is intended for educational purposes, application testing and reproducible demonstrations.
+
+Performance obtained from synthetic data must not be interpreted as validated real-world career prediction accuracy.
+
 ## Model Comparison
 
-The following experimental results were obtained using four-fold cross-validation on 19 unique prototype dataset records.
+The following experimental results were obtained using four-fold cross-validation on 19 unique records from the original prototype dataset.
 
 | Model | Accuracy | Balanced Accuracy | Macro F1-score |
 |---|---:|---:|---:|
@@ -75,6 +137,8 @@ The following experimental results were obtained using four-fold cross-validatio
 Random Forest was retained as the application's classification model based on the preliminary comparison.
 
 These results are based on a small prototype dataset and do not establish real-world prediction accuracy or career suitability.
+
+The results above were not obtained using the new 200-record synthetic demonstration dataset.
 
 ## Explainable AI
 
@@ -110,9 +174,11 @@ Each saved record contains:
 - Top three career recommendations
 - Assessment date and time
 
+The database is intended for local single-user demonstrations.
+
 ## PDF Report Export
 
-Students can save their complete career assessment using the browser's Print / Save as PDF functionality.
+Students can save their career assessment using the browser's Print / Save as PDF functionality.
 
 The report includes:
 
@@ -127,106 +193,180 @@ The report includes:
 
 ## Project Architecture
 
-    Student Assessment
-            |
-            v
-      Flask Backend
-            |
-            v
-      Input Validation
-            |
-            v
-    Random Forest Model
-            |
-            v
-    Career Recommendation
-            |
-            +--> Top 3 Career Predictions
-            +--> Explainable AI
-            +--> Skill Gap Analysis
-            +--> Interactive Dashboard
-            +--> Learning Roadmap
-            +--> Optional SQLite History
-            +--> PDF Report Export
+```text
+        Student Assessment
+                |
+                v
+          Flask Backend
+                |
+                v
+          Input Validation
+                |
+                v
+        Random Forest Model
+                |
+                v
+        Career Recommendation
+                |
+                +--> Top 3 Career Predictions
+                +--> Explainable AI
+                +--> Skill Gap Analysis
+                +--> Interactive Dashboard
+                +--> Learning Roadmap
+                +--> Optional SQLite History
+                +--> PDF Report Export
+```
 
 ## Project Structure
 
-    AI_Student_Career_Recommendation/
-    |
-    |-- database/
-    |-- dataset/
-    |-- model/
-    |-- templates/
-    |   |-- index.html
-    |   |-- result.html
-    |   |-- skill_gap.html
-    |   |-- history.html
-    |   |-- career_explanation.html
-    |
-    |-- app.py
-    |-- train_model.py
-    |-- compare_models.py
-    |-- skill_gap.py
-    |-- career_explainer.py
-    |-- database_manager.py
-    |-- test_app.py
-    |-- requirements.txt
-    |-- .gitignore
-    |-- README.md
+```text
+CareerPath-AI/
+|
+|-- database/
+|   |-- career_history.db
+|
+|-- dataset/
+|   |-- student_career_dataset.csv
+|   |-- demo_student_career_dataset.csv
+|
+|-- model/
+|   |-- career_model.pkl
+|
+|-- templates/
+|   |-- index.html
+|   |-- result.html
+|   |-- skill_gap.html
+|   |-- history.html
+|   |-- career_explanation.html
+|
+|-- app.py
+|-- train_model.py
+|-- compare_models.py
+|-- generate_demo_dataset.py
+|-- skill_gap.py
+|-- career_explainer.py
+|-- database_manager.py
+|-- test_app.py
+|-- requirements.txt
+|-- .gitignore
+|-- README.md
+```
+
+The database, dataset and model directories contain locally generated files and may not appear immediately after cloning the repository.
 
 ## Installation and Local Setup
 
-### 1. Create a virtual environment
+### 1. Clone the GitHub repository
 
-    python -m venv venv
+```bash
+git clone https://github.com/kavinayasreya000-arch/CareerPath-AI.git
+```
 
-### 2. Activate the virtual environment
+Navigate to the project folder:
+
+```bash
+cd CareerPath-AI
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+### 3. Activate the virtual environment
 
 Windows PowerShell:
 
-    .\venv\Scripts\Activate.ps1
+```powershell
+.\venv\Scripts\Activate.ps1
+```
 
 macOS or Linux:
 
-    source venv/bin/activate
+```bash
+source venv/bin/activate
+```
 
-### 3. Install dependencies
+### 4. Install dependencies
 
-    pip install -r requirements.txt
+```bash
+pip install -r requirements.txt
+```
 
-### 4. Prepare the dataset
+### 5. Generate the demonstration dataset
 
-Provide a suitable dataset at:
+```bash
+python generate_demo_dataset.py
+```
 
-    dataset/student_career_dataset.csv
+Alternatively, provide a compatible custom dataset at:
+
+```text
+dataset/student_career_dataset.csv
+```
 
 Required CSV columns:
 
-    programming,mathematics,communication,creativity,analytical_thinking,business_interest,design_interest,career
+```text
+programming,mathematics,communication,creativity,analytical_thinking,business_interest,design_interest,career
+```
 
-### 5. Train the machine learning model
+All input feature ratings must be between 1 and 5.
 
-    python train_model.py
+### 6. Train the machine learning model
 
-### 6. Compare machine learning models
+```bash
+python train_model.py
+```
 
-    python compare_models.py
+This generates the trained model at:
 
-### 7. Initialize the database
+```text
+model/career_model.pkl
+```
 
-    python database_manager.py
+### 7. Compare machine learning models (Optional)
 
-### 8. Run the application
+```bash
+python compare_models.py
+```
 
-    python app.py
+This compares Random Forest, Logistic Regression and the Dummy Baseline using cross-validation.
 
-### 9. Open the application
+### 8. Initialize the database
 
-    http://127.0.0.1:5002
+```bash
+python database_manager.py
+```
 
-The dataset and generated model are excluded from version control pending public-sharing review.
+### 9. Run the application
 
-A compatible dataset is required to reproduce the model training process.
+```bash
+python app.py
+```
+
+### 10. Open the application
+
+Open the local URL displayed in the terminal.
+
+The default project URL is:
+
+```text
+http://127.0.0.1:5002
+```
+
+### 11. Stop the application
+
+Press:
+
+```text
+Ctrl + C
+```
+
+The original dataset, generated CSV files, trained model and local SQLite database are excluded from version control.
+
+The included synthetic dataset generator allows users to generate a compatible dataset and train their own model.
 
 ## Application Testing
 
@@ -249,7 +389,9 @@ The project includes 12 automated application tests.
 
 Run the automated tests using:
 
-    python test_app.py
+```bash
+python test_app.py
+```
 
 ### Development Test Results
 
@@ -258,16 +400,23 @@ Run the automated tests using:
 - Failed: 0
 - Execution time: 2.552 seconds
 
+These results were recorded during local development using the original prototype model.
+
 Automated tests verify backend behaviour and rendered HTML. Browser interactions and PDF output require separate manual verification.
+
+Tests should be rerun after retraining the model or modifying the application.
 
 ## Privacy and Limitations
 
 - Assessments are saved only with the user's selection.
 - The database is intended for local single-user demonstrations.
 - Public deployment requires private user-specific access controls.
+- Flask debug mode must be disabled before public deployment.
 - The prototype dataset requires further improvement.
+- Synthetic data does not represent real student populations.
 - Model probabilities do not guarantee career suitability.
 - Recommended skill targets are predefined guidance.
+- The application is intended for career exploration and educational purposes.
 
 ## Future Enhancements
 
@@ -280,6 +429,10 @@ Automated tests verify backend behaviour and rendered HTML. Browser interactions
 - Personalized course recommendations
 - Secure cloud deployment
 
+## GitHub Repository
+
+https://github.com/kavinayasreya000-arch/CareerPath-AI
+
 ## Developer
 
 **Kavinaya Sreya D S**
@@ -288,9 +441,8 @@ B.Sc. Computer Science (Artificial Intelligence)
 
 ## Project Status
 
-Functional prototype with machine learning integration,
-explainable AI, skill gap analysis, database management,
-interactive dashboards and automated application testing.
+Functional AI and machine learning prototype with career recommendation, explainable AI, skill gap analysis, database management, interactive dashboards, synthetic dataset generation and automated application testing.
 
-Further dataset collection, real-world validation and
-secure deployment are planned.
+The source code is published on GitHub.
+
+Further dataset collection, real-world validation and secure cloud deployment are planned.
