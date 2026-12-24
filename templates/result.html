@@ -1,0 +1,897 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Career Recommendation Result</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f0f4ff;
+            color: #263248;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            padding: 45px 25px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 34px;
+            margin-bottom: 15px;
+        }
+
+        .header p {
+            color: white;
+            font-size: 18px;
+        }
+
+        .career-card {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #4338ca;
+            margin-bottom: 22px;
+            font-size: 25px;
+        }
+
+        p {
+            line-height: 1.8;
+            color: #526078;
+            font-size: 17px;
+        }
+
+        ul {
+            padding-left: 30px;
+            margin-top: 12px;
+        }
+
+        li {
+            margin-bottom: 14px;
+            line-height: 1.6;
+            color: #526078;
+            font-size: 17px;
+        }
+
+        .career-name {
+            color: #4338ca;
+        }
+
+
+        /* PREDICTION CONFIDENCE */
+
+        .confidence-value {
+            font-size: 42px;
+            font-weight: bold;
+            color: #4f46e5;
+            margin-bottom: 18px;
+        }
+
+        .progress-container {
+            height: 22px;
+            width: 100%;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #2563eb, #7c3aed);
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        .confidence-note {
+            font-size: 14px;
+            color: #718096;
+        }
+
+
+        /* CAREER RANKINGS AND SKILL GAP CARDS */
+
+        .ranking-card {
+            background: #f5f7ff;
+            border: 1px solid #e0e7ff;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .ranking-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .ranking-card.best-match {
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+        }
+
+        .ranking-card p {
+            margin-top: 8px;
+        }
+
+        .ranking-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .ranking-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .rank-number {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            background: #4f46e5;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .best-match .rank-number {
+            background: #16a34a;
+        }
+
+        .ranking-title {
+            color: #3730a3;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .ranking-confidence {
+            color: #4f46e5;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .best-match .ranking-confidence {
+            color: #15803d;
+        }
+
+        .ranking-progress {
+            height: 14px;
+            width: 100%;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .ranking-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #2563eb, #7c3aed);
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        .best-match .ranking-fill {
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+        }
+
+        .match-badge {
+            display: inline-block;
+            margin-top: 12px;
+            margin-bottom: 12px;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .ranking-description {
+            margin-bottom: 22px;
+        }
+
+
+        /* LEARNING ROADMAP */
+
+        .roadmap-level {
+            background: #f5f7ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 18px;
+        }
+
+        .roadmap-level h3 {
+            color: #2563eb;
+            margin-bottom: 18px;
+            font-size: 21px;
+            text-transform: capitalize;
+        }
+
+
+        /* PREDICTION HISTORY STATUS */
+
+        .save-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .save-info {
+            background: #f5f7ff;
+            color: #526078;
+            border: 1px solid #e0e7ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+
+        /* NAVIGATION BUTTONS */
+
+        .back-button,
+        .history-button {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            padding: 16px 30px;
+            border-radius: 10px;
+            margin: 8px;
+            font-size: 17px;
+            transition: background 0.2s ease;
+        }
+
+        .back-button {
+            background: #4f46e5;
+        }
+
+        .back-button:hover {
+            background: #3730a3;
+        }
+
+        .history-button {
+            background: #0f766e;
+        }
+
+        .history-button:hover {
+            background: #115e59;
+        }
+
+
+        /* PDF REPORT BUTTON */
+
+        .pdf-button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-top: 18px;
+            font-size: 17px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .pdf-button:hover {
+            background: #b91c1c;
+        }
+
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            margin-top: 35px;
+        }
+
+        .footer p {
+            color: #718096;
+            margin-top: 20px;
+        }
+
+
+        /* MOBILE RESPONSIVE DESIGN */
+
+        @media(max-width: 600px) {
+
+            body {
+                padding: 15px 10px;
+            }
+
+            .header {
+                padding: 30px 15px;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+
+            .career-card {
+                padding: 22px;
+            }
+
+            h2 {
+                font-size: 21px;
+            }
+
+            p, li {
+                font-size: 16px;
+            }
+
+            .ranking-card {
+                padding: 18px;
+            }
+
+            .ranking-title {
+                font-size: 17px;
+            }
+
+            .ranking-confidence {
+                font-size: 19px;
+            }
+
+            .rank-number {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+
+            .confidence-value {
+                font-size: 34px;
+            }
+
+            .back-button,
+            .history-button {
+                display: block;
+                margin: 12px 0;
+                text-align: center;
+            }
+
+            .pdf-button {
+                width: 100%;
+            }
+
+        }
+
+
+        /* PDF PAGE SETTINGS */
+
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+
+
+        /* PRINT AND PDF DESIGN */
+
+        @media print {
+
+            body {
+                background: white;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            .header {
+                background: white;
+                color: #3730a3;
+                border-bottom: 2px solid #4f46e5;
+                border-radius: 0;
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .header p {
+                color: #526078;
+            }
+
+            .career-card {
+                box-shadow: none;
+                border: 1px solid #dddddd;
+                padding: 18px;
+                margin-bottom: 15px;
+            }
+
+            h2 {
+                font-size: 20px;
+                margin-bottom: 12px;
+            }
+
+            h2, h3 {
+                break-after: avoid;
+            }
+
+            p, li {
+                font-size: 12pt;
+            }
+
+            li {
+                margin-bottom: 8px;
+            }
+
+            .ranking-card,
+            .roadmap-level {
+                break-inside: avoid;
+                padding: 15px;
+            }
+
+            .ranking-card:hover {
+                transform: none;
+                box-shadow: none;
+            }
+
+            .footer,
+            .history-section,
+            .history-button,
+            .back-button,
+            .export-actions,
+            #skill-chart-filter,
+            label[for="skill-chart-filter"],
+            #chart-empty-message {
+                display: none !important;
+            }
+
+            .chart-skill-row[hidden] {
+                display: block !important;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>🎯 Your AI Career Recommendation</h1>
+
+        <p>
+            Discover your potential and build your future career.
+        </p>
+
+    </div>
+
+
+    <!-- RECOMMENDED CAREER -->
+
+    <div class="career-card">
+
+        <h2 class="career-name">
+
+            🚀 Recommended Career: {{ career }}
+
+        </h2>
+
+        <p>{{ details.overview }}</p>
+
+    </div>
+
+
+    <!-- PREDICTION SAVING STATUS -->
+
+    <div class="career-card history-section">
+
+        <h2>📋 Assessment History</h2>
+
+        {% if history_saved is defined and history_saved %}
+
+            <div class="save-success">
+
+                ✅ Your assessment has been saved successfully!
+
+            </div>
+
+        {% else %}
+
+            <div class="save-info">
+
+                This assessment has not been saved.
+                Select the save option on the assessment
+                form when you want to keep a future result.
+
+            </div>
+
+        {% endif %}
+
+        <a href="/history" class="history-button">
+
+            📋 View Prediction History
+
+        </a>
+
+    </div>
+
+
+    <!-- PREDICTION CONFIDENCE -->
+
+    <div class="career-card">
+
+        <h2>🎯 Career Prediction Confidence</h2>
+
+        {% if confidence is defined and confidence is not none %}
+
+            <div class="confidence-value">
+
+                {{ "%.2f"|format(confidence|float) }}%
+
+            </div>
+
+            <div class="progress-container"
+                 role="progressbar"
+                 aria-label="Career prediction confidence"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="{{ confidence|float }}">
+
+                <div class="progress-fill"
+                     data-width="{{ confidence|float }}">
+                </div>
+
+            </div>
+
+            <p class="confidence-note">
+
+                This is the Random Forest model's estimated
+                probability for the predicted career category.
+                It is not a guarantee of career suitability.
+
+            </p>
+
+        {% else %}
+
+            <p>
+
+                Prediction confidence is currently unavailable.
+
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- TOP THREE CAREER RECOMMENDATIONS -->
+
+    <div class="career-card">
+
+        <h2>🏆 Top 3 Career Recommendations</h2>
+
+        <p class="ranking-description">
+
+            Explore the three highest-ranked career options
+            based on your assessment ratings.
+
+        </p>
+
+        {% if top_careers is defined and top_careers %}
+
+            {% for item in top_careers %}
+
+                <div class="ranking-card
+                     {% if loop.first %}best-match{% endif %}">
+
+                    <div class="ranking-header">
+
+                        <div class="ranking-info">
+
+                            <div class="rank-number">
+
+                                {{ item.rank }}
+
+                            </div>
+
+                            <div class="ranking-title">
+
+                                {{ item.career }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="ranking-confidence">
+
+                            {{ "%.2f"|format(item.confidence|float) }}%
+
+                        </div>
+
+                    </div>
+
+                    <div class="ranking-progress"
+                         role="progressbar"
+                         aria-label="{{ item.career }} probability"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-valuenow="{{ item.confidence|float }}">
+
+                        <div class="ranking-fill"
+                             data-width="{{ item.confidence|float }}">
+                        </div>
+
+                    </div>
+
+                    {% if loop.first %}
+
+                        <span class="match-badge">
+
+                            Highest Predicted Probability
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+            <p class="confidence-note">
+
+                These percentages are estimated model probabilities,
+                not confirmed measures of career suitability.
+                The percentages may not add up to 100%
+                because only the top three careers are displayed.
+
+            </p>
+
+        {% else %}
+
+            <p>
+
+                Alternative career recommendations are unavailable.
+
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- EXPLAINABLE AI DASHBOARD -->
+
+    {% include "career_explanation.html" %}
+
+
+    <!-- REQUIRED SKILLS -->
+
+    <div class="career-card">
+
+        <h2>💡 Required Skills</h2>
+
+        <ul>
+
+            {% for skill in details.skills %}
+
+                <li>{{ skill }}</li>
+
+            {% endfor %}
+
+        </ul>
+
+    </div>
+
+
+    <!-- SKILL DASHBOARD AND SKILL GAP ANALYSIS -->
+
+    {% include "skill_gap.html" %}
+
+
+    <!-- SKILLS TO DEVELOP -->
+
+    <div class="career-card">
+
+        <h2>📈 Skills to Develop</h2>
+
+        <p>
+
+            Recommended development areas for your predicted career.
+
+        </p>
+
+        <ul>
+
+            {% for item in details.improve %}
+
+                <li>{{ item }}</li>
+
+            {% endfor %}
+
+        </ul>
+
+    </div>
+
+
+    <!-- RECOMMENDED COURSES -->
+
+    <div class="career-card">
+
+        <h2>📚 Recommended Courses</h2>
+
+        <ul>
+
+            {% for course in details.courses %}
+
+                <li>{{ course }}</li>
+
+            {% endfor %}
+
+        </ul>
+
+    </div>
+
+
+    <!-- CAREER LEARNING ROADMAP -->
+
+    <div class="career-card">
+
+        <h2>🗺️ Career Learning Roadmap</h2>
+
+        {% for level, tasks in details.roadmap.items() %}
+
+            <div class="roadmap-level">
+
+                <h3>{{ level }} Level</h3>
+
+                <ul>
+
+                    {% for task in tasks %}
+
+                        <li>{{ task }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- RECOMMENDED PROJECTS -->
+
+    <div class="career-card">
+
+        <h2>💻 Recommended Projects</h2>
+
+        <ul>
+
+            {% for project in details.projects %}
+
+                <li>{{ project }}</li>
+
+            {% endfor %}
+
+        </ul>
+
+    </div>
+
+
+    <!-- DOWNLOAD PDF REPORT -->
+
+    <div class="career-card export-actions">
+
+        <h2>📄 Download Career Report</h2>
+
+        <p>
+
+            Save your career recommendations, prediction
+            explanation, skill analysis, learning roadmap
+            and suggested projects as a PDF.
+
+        </p>
+
+        <button class="pdf-button"
+                type="button"
+                onclick="window.print()">
+
+            📥 Print / Save as PDF
+
+        </button>
+
+        <p class="confidence-note">
+
+            Select "Save as PDF" in your browser's print dialog
+            to download the report.
+
+        </p>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        <a href="/" class="back-button">
+
+            ← Back to Career Prediction
+
+        </a>
+
+        <p>
+
+            AI Student Career Recommendation System
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT FOR ALL PROGRESS BARS -->
+
+<script>
+
+    document.querySelectorAll("[data-width]").forEach(function(bar) {
+
+        const value = Number(bar.dataset.width);
+
+        const width = Number.isFinite(value)
+            ? Math.min(100, Math.max(0, value))
+            : 0;
+
+        bar.style.width = width + "%";
+
+    });
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+database/*.db
+database/*.db-*
+dataset/*.csv
+model/*.pkl
+.env
+.env.*
+.vscode/
+.DS_Store
+Thumbs.db

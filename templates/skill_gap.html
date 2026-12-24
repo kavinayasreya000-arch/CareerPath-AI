@@ -1,0 +1,289 @@
+
+{% if skill_gap_results is defined and skill_gap_results %}
+
+
+<!-- INTERACTIVE SKILL VISUALIZATION DASHBOARD -->
+
+<div class="career-card">
+
+    <h2>📊 Skill Visualization Dashboard</h2>
+
+    <p class="ranking-description">
+
+        Compare your current skill ratings with the
+        suggested targets for your recommended career.
+
+    </p>
+
+    <!-- CHART FILTER -->
+
+    <label for="skill-chart-filter">
+        <strong>Filter Skills:</strong>
+    </label>
+
+    <select id="skill-chart-filter"
+            style="
+                padding: 10px;
+                margin: 12px 0 20px 10px;
+                border: 1px solid #c7d2fe;
+                border-radius: 8px;
+                background: white;
+                color: #3730a3;
+            ">
+
+        <option value="all">
+            All Skills
+        </option>
+
+        <option value="gap">
+            Skills Needing Improvement
+        </option>
+
+        <option value="met">
+            Skills Meeting Target
+        </option>
+
+    </select>
+
+
+    <!-- SKILL COMPARISON CHART -->
+
+    {% for item in skill_gap_results %}
+
+        <div class="ranking-card chart-skill-row"
+
+             data-status="{% if item.gap > 0 %}gap{% else %}met{% endif %}">
+
+            <h3 class="ranking-title">
+                {{ item.skill }}
+            </h3>
+
+            <p>
+
+                <strong>Current Rating:</strong>
+
+                {{ item.current }}/5
+
+            </p>
+
+            <div class="ranking-progress"
+                 role="progressbar"
+                 aria-label="{{ item.skill }} current rating"
+                 aria-valuemin="0"
+                 aria-valuemax="5"
+                 aria-valuenow="{{ item.current }}">
+
+                <div class="ranking-fill"
+                     data-width="{{ item.current * 20 }}">
+                </div>
+
+            </div>
+
+            <p>
+
+                <strong>Suggested Target:</strong>
+
+                {{ item.target }}/5
+
+            </p>
+
+            <div class="ranking-progress"
+                 role="progressbar"
+                 aria-label="{{ item.skill }} suggested target"
+                 aria-valuemin="0"
+                 aria-valuemax="5"
+                 aria-valuenow="{{ item.target }}">
+
+                <div class="ranking-fill"
+
+                     style="background: #94a3b8;"
+
+                     data-width="{{ item.target * 20 }}">
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+    <p id="chart-empty-message" hidden>
+
+        No skills match the selected filter.
+
+    </p>
+
+    <p class="confidence-note">
+
+        Purple bars represent your current self-assessed ratings.
+        Gray bars represent suggested career targets.
+
+    </p>
+
+</div>
+
+
+<!-- PERSONALIZED SKILL GAP ANALYSIS -->
+
+<div class="career-card">
+
+    <h2>🎯 Personalized Skill Gap Analysis</h2>
+
+    <p class="ranking-description">
+
+        Identify areas for development and get suggested
+        improvement actions based on your career assessment.
+
+    </p>
+
+    {% for item in skill_gap_results %}
+
+        <div class="ranking-card
+             {% if item.gap == 0 %}best-match{% endif %}">
+
+            <div class="ranking-header">
+
+                <div class="ranking-title">
+
+                    {{ item.skill }}
+
+                </div>
+
+                <div class="ranking-confidence">
+
+                    {{ item.current }}/5
+
+                </div>
+
+            </div>
+
+
+            <!-- CURRENT SKILL RATING -->
+
+            <div class="ranking-progress">
+
+                <div class="ranking-fill"
+
+                     data-width="{{ item.current * 20 }}">
+
+                </div>
+
+            </div>
+
+
+            <!-- TARGET RATING -->
+
+            <p>
+
+                <strong>Suggested Target:</strong>
+
+                {{ item.target }}/5
+
+            </p>
+
+
+            <!-- SKILL GAP -->
+
+            <p>
+
+                <strong>Skill Gap:</strong>
+
+                {{ item.gap }}
+
+            </p>
+
+
+            <!-- SKILL STATUS -->
+
+            {% if item.gap == 0 %}
+
+                <span class="match-badge">
+
+                    Meets Target
+
+                </span>
+
+            {% else %}
+
+                <p style="color: #b45309;">
+
+                    <strong>Status: Needs Improvement</strong>
+
+                </p>
+
+            {% endif %}
+
+
+            <!-- PERSONALIZED SUGGESTION -->
+
+            <p>
+
+                <strong>Recommended Action:</strong>
+
+                {{ item.suggestion }}
+
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+    <p class="confidence-note">
+
+        These skill targets are predefined guidance for
+        career exploration, not professionally validated
+        assessment thresholds.
+
+    </p>
+
+</div>
+
+
+<!-- INTERACTIVE CHART FILTER SCRIPT -->
+
+<script>
+
+    const skillFilter = document.getElementById(
+        "skill-chart-filter"
+    );
+
+    const chartRows = document.querySelectorAll(
+        ".chart-skill-row"
+    );
+
+    const emptyMessage = document.getElementById(
+        "chart-empty-message"
+    );
+
+    skillFilter.addEventListener("change", function() {
+
+        const selectedFilter = this.value;
+
+        let visibleCount = 0;
+
+        chartRows.forEach(function(row) {
+
+            const shouldShow =
+
+                selectedFilter === "all" ||
+
+                row.dataset.status === selectedFilter;
+
+            row.hidden = !shouldShow;
+
+            if (shouldShow) {
+
+                visibleCount++;
+
+            }
+
+        });
+
+        emptyMessage.hidden = visibleCount !== 0;
+
+    });
+
+</script>
+
+{% endif %}

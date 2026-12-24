@@ -1,0 +1,227 @@
+
+<!-- EXPLAINABLE AI DASHBOARD -->
+
+<div class="career-card">
+
+    <h2>🧠 Explainable AI: Understand Your Prediction</h2>
+
+    {% if career_explanations is defined and career_explanations %}
+
+        <p class="ranking-description">
+
+            Explore how changing individual assessment ratings
+            affects the model's estimated probability for
+            your recommended career.
+
+        </p>
+
+        <p>
+
+            <strong>Recommended Career:</strong>
+
+            {{ career }}
+
+        </p>
+
+        <p>
+
+            <strong>Original Model Probability:</strong>
+
+            {{ "%.2f"|format(
+                career_explanations[0].original_probability
+            ) }}%
+
+        </p>
+
+        <br>
+
+        <h3 style="color: #4338ca; margin-bottom: 20px;">
+
+            Top 3 Most Sensitive Input Features
+
+        </h3>
+
+        {% for item in career_explanations %}
+
+            <div class="ranking-card">
+
+                <div class="ranking-header">
+
+                    <div class="ranking-info">
+
+                        <div class="rank-number">
+
+                            {{ loop.index }}
+
+                        </div>
+
+                        <div class="ranking-title">
+
+                            {{ item.skill }}
+
+                        </div>
+
+                    </div>
+
+                    <div class="ranking-confidence">
+
+                        {{ item.current }}/5
+
+                    </div>
+
+                </div>
+
+
+                <!-- INPUT SENSITIVITY -->
+
+                <p>
+
+                    <strong>Maximum Probability Change:</strong>
+
+                    {{ "%.2f"|format(item.sensitivity) }}
+                    percentage points
+
+                </p>
+
+
+                <!-- LOWER RATING ANALYSIS -->
+
+                {% if item.lower_rating is not none %}
+
+                    <p>
+
+                        <strong>
+                            If your rating decreases to
+                            {{ item.lower_rating }}/5:
+                        </strong>
+
+                        {% if item.lower_change > 0 %}
+
+                            <span style="color: #15803d;">
+
+                                +{{ item.lower_change }}
+
+                            </span>
+
+                        {% elif item.lower_change < 0 %}
+
+                            <span style="color: #b91c1c;">
+
+                                {{ item.lower_change }}
+
+                            </span>
+
+                        {% else %}
+
+                            0
+
+                        {% endif %}
+
+                        percentage points
+
+                    </p>
+
+                {% else %}
+
+                    <p>
+
+                        Your current rating is already at
+                        the minimum value.
+
+                    </p>
+
+                {% endif %}
+
+
+                <!-- HIGHER RATING ANALYSIS -->
+
+                {% if item.higher_rating is not none %}
+
+                    <p>
+
+                        <strong>
+                            If your rating increases to
+                            {{ item.higher_rating }}/5:
+                        </strong>
+
+                        {% if item.higher_change > 0 %}
+
+                            <span style="color: #15803d;">
+
+                                +{{ item.higher_change }}
+
+                            </span>
+
+                        {% elif item.higher_change < 0 %}
+
+                            <span style="color: #b91c1c;">
+
+                                {{ item.higher_change }}
+
+                            </span>
+
+                        {% else %}
+
+                            0
+
+                        {% endif %}
+
+                        percentage points
+
+                    </p>
+
+                {% else %}
+
+                    <p>
+
+                        Your current rating is already at
+                        the maximum value.
+
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+
+        <!-- EXPLANATION NOTE -->
+
+        <div class="save-info">
+
+            <strong>How does this work?</strong>
+
+            <p>
+
+                The system changes one input rating at a time
+                while keeping all other ratings unchanged.
+
+                It then measures the change in the Random
+                Forest model's estimated probability for
+                the originally recommended career.
+
+            </p>
+
+            <p class="confidence-note">
+
+                This is local sensitivity analysis, not proof
+                of causation or career suitability.
+                Results depend on the quality and size of the
+                training dataset.
+
+            </p>
+
+        </div>
+
+    {% else %}
+
+        <p>
+
+            Prediction explanations are currently unavailable.
+
+        </p>
+
+    {% endif %}
+
+</div>
