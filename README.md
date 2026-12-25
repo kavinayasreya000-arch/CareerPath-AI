@@ -1,4 +1,4 @@
-# CareerPath AI
+﻿# CareerPath AI
 
 ## Intelligent Career Recommendation and Explainable Skill Gap Analysis System
 
@@ -27,6 +27,40 @@ CareerPath AI provides a structured platform for career exploration, helping stu
 - Automated application testing
 - Machine learning model comparison
 - Reproducible synthetic dataset generation
+
+## Application Screenshots
+
+The following screenshots demonstrate the application using sample assessment ratings.
+
+### 1. Career Assessment Homepage
+
+![Career Assessment Homepage](screenshots/homepage.png)
+
+Students can evaluate their skills and interests using a rating scale from 1 to 5.
+
+### 2. AI Career Recommendation
+
+![AI Career Recommendation](screenshots/recommendation.png)
+
+The application recommends a potential career based on the Random Forest classification model.
+
+### 3. Top Three Career Recommendations
+
+![Top Three Career Recommendations](screenshots/top_careers.png)
+
+Students can explore the three highest-ranked career categories and their estimated prediction probabilities.
+
+### 4. Personalized Skill Gap Analysis
+
+![Personalized Skill Gap Analysis](screenshots/skill_gap.png)
+
+The interactive dashboard compares current skill ratings with suggested career-specific targets.
+
+### 5. Explainable AI Analysis
+
+![Explainable AI Analysis](screenshots/explainable_ai.png)
+
+Local sensitivity analysis identifies the assessment features to which the predicted career probability is most sensitive.
 
 ## Technology Stack
 
@@ -91,6 +125,7 @@ A dataset generator is included to allow developers to reproduce the application
 | Rating scale | 1 to 5 |
 | Random seed | 42 |
 | Duplicate input profiles | 0 |
+| Missing values | 0 |
 
 The synthetic dataset generator creates balanced student assessment profiles using predefined career-specific rating patterns and randomized variations.
 
@@ -139,6 +174,37 @@ Random Forest was retained as the application's classification model based on th
 These results are based on a small prototype dataset and do not establish real-world prediction accuracy or career suitability.
 
 The results above were not obtained using the new 200-record synthetic demonstration dataset.
+
+## Synthetic Dataset Model Evaluation
+
+The Random Forest model was independently trained using the generated demonstration dataset in a fresh copy of the GitHub repository.
+
+| Evaluation Metric | Result |
+|---|---:|
+| Total synthetic profiles | 200 |
+| Training samples | 160 |
+| Testing samples | 40 |
+| Training accuracy | 100.00% |
+| Testing accuracy | 97.50% |
+| Balanced accuracy | 97.50% |
+| Correct test predictions | 39 |
+| Incorrect test predictions | 1 |
+| Duplicate records | 0 |
+| Missing values | 0 |
+| Test profiles matching training profiles | 0 |
+
+### Confusion Matrix
+
+| Actual / Predicted | Business Analyst | Data Analyst | Software Developer | UI/UX Designer |
+|---|---:|---:|---:|---:|
+| Business Analyst | 10 | 0 | 0 | 0 |
+| Data Analyst | 1 | 9 | 0 | 0 |
+| Software Developer | 0 | 0 | 10 | 0 |
+| UI/UX Designer | 0 | 0 | 0 | 10 |
+
+These results demonstrate successful training and evaluation on rule-generated synthetic profiles.
+
+They do not establish the model's effectiveness for real students or guarantee career suitability.
 
 ## Explainable AI
 
@@ -231,6 +297,13 @@ CareerPath-AI/
 |
 |-- model/
 |   |-- career_model.pkl
+|
+|-- screenshots/
+|   |-- homepage.png
+|   |-- recommendation.png
+|   |-- top_careers.png
+|   |-- skill_gap.png
+|   |-- explainable_ai.png
 |
 |-- templates/
 |   |-- index.html
@@ -393,18 +466,36 @@ Run the automated tests using:
 python test_app.py
 ```
 
-### Development Test Results
+### Automated Test Results
 
-- Total tests: 12
-- Passed: 12
-- Failed: 0
-- Execution time: 2.552 seconds
+| Test Environment | Total Tests | Passed | Failed | Execution Time |
+|---|---:|---:|---:|---:|
+| Original prototype model | 12 | 12 | 0 | 2.487 seconds |
+| Synthetic demonstration model | 12 | 12 | 0 | 2.402 seconds |
 
-These results were recorded during local development using the original prototype model.
+All 12 automated tests passed using both models.
 
 Automated tests verify backend behaviour and rendered HTML. Browser interactions and PDF output require separate manual verification.
 
 Tests should be rerun after retraining the model or modifying the application.
+
+## Repository Reproducibility
+
+The project was verified using a fresh copy downloaded from GitHub and the existing Python virtual environment.
+
+The following operations were completed successfully:
+
+- GitHub repository cloning
+- Synthetic dataset generation
+- Random Forest model training
+- Model serialization and verification
+- SQLite database initialization
+- Flask application execution
+- Career recommendation generation
+- Prediction history saving
+- Automated application testing
+
+This confirms that the project can be reproduced from the published source code in the tested environment without access to the original dataset.
 
 ## Privacy and Limitations
 
@@ -416,6 +507,7 @@ Tests should be rerun after retraining the model or modifying the application.
 - Synthetic data does not represent real student populations.
 - Model probabilities do not guarantee career suitability.
 - Recommended skill targets are predefined guidance.
+- Local sensitivity analysis does not establish causal relationships.
 - The application is intended for career exploration and educational purposes.
 
 ## Future Enhancements
@@ -443,6 +535,6 @@ B.Sc. Computer Science (Artificial Intelligence)
 
 Functional AI and machine learning prototype with career recommendation, explainable AI, skill gap analysis, database management, interactive dashboards, synthetic dataset generation and automated application testing.
 
-The source code is published on GitHub.
+The source code is published on GitHub and has been verified through repository cloning, dataset generation, model training and application testing.
 
 Further dataset collection, real-world validation and secure cloud deployment are planned.
