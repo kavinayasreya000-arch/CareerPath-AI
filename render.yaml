@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: careerpath-ai-kavinaya
+    runtime: python
+    plan: free
+    region: singapore
+    branch: deployment
+
+    buildCommand: python -m pip install -r requirements.txt && python generate_demo_dataset.py && python train_model.py && python test_app.py
+
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120 app:app
+
+    healthCheckPath: /health
+
+    autoDeployTrigger: off
+
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.10"
+
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+
+      - key: OMP_NUM_THREADS
+        value: "1"
+
+      - key: MKL_NUM_THREADS
+        value: "1"

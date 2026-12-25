@@ -1,14 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
 
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>AI Career Recommendation Result</title>
+    <title>CareerPath AI | Recommendation Result</title>
 
     <style>
 
@@ -83,6 +83,41 @@
 
         .career-name {
             color: #4338ca;
+        }
+
+
+        /* PUBLIC DEMO INFORMATION */
+
+        .demo-notice {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .demo-notice h3 {
+            color: #92400e;
+            font-size: 17px;
+            margin-bottom: 10px;
+        }
+
+        .demo-notice p {
+            color: #92400e;
+            font-size: 14px;
+        }
+
+        .privacy-note {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 20px;
+        }
+
+        .privacy-note p {
+            color: #166534;
+            font-size: 14px;
         }
 
 
@@ -248,33 +283,11 @@
         }
 
 
-        /* PREDICTION HISTORY STATUS */
+        /* BACK BUTTON */
 
-        .save-success {
-            background: #dcfce7;
-            color: #166534;
-            border: 1px solid #86efac;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            font-weight: bold;
-        }
-
-        .save-info {
-            background: #f5f7ff;
-            color: #526078;
-            border: 1px solid #e0e7ff;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-        }
-
-
-        /* NAVIGATION BUTTONS */
-
-        .back-button,
-        .history-button {
+        .back-button {
             display: inline-block;
+            background: #4f46e5;
             color: white;
             text-decoration: none;
             padding: 16px 30px;
@@ -284,20 +297,8 @@
             transition: background 0.2s ease;
         }
 
-        .back-button {
-            background: #4f46e5;
-        }
-
         .back-button:hover {
             background: #3730a3;
-        }
-
-        .history-button {
-            background: #0f766e;
-        }
-
-        .history-button:hover {
-            background: #115e59;
         }
 
 
@@ -319,6 +320,12 @@
             background: #b91c1c;
         }
 
+        .back-button:focus-visible,
+        .pdf-button:focus-visible {
+            outline: 3px solid #a5b4fc;
+            outline-offset: 3px;
+        }
+
 
         /* FOOTER */
 
@@ -329,7 +336,7 @@
 
         .footer p {
             color: #718096;
-            margin-top: 20px;
+            margin-top: 12px;
         }
 
 
@@ -383,8 +390,7 @@
                 font-size: 34px;
             }
 
-            .back-button,
-            .history-button {
+            .back-button {
                 display: block;
                 margin: 12px 0;
                 text-align: center;
@@ -469,8 +475,6 @@
             }
 
             .footer,
-            .history-section,
-            .history-button,
             .back-button,
             .export-actions,
             #skill-chart-filter,
@@ -489,6 +493,7 @@
 
 </head>
 
+
 <body>
 
 <div class="container">
@@ -501,7 +506,30 @@
         <h1>🎯 Your AI Career Recommendation</h1>
 
         <p>
-            Discover your potential and build your future career.
+            Explore potential career options and build
+            your learning roadmap.
+        </p>
+
+    </div>
+
+
+    <!-- PUBLIC DEMO DISCLAIMER -->
+
+    <div class="demo-notice">
+
+        <h3>About this public demonstration</h3>
+
+        <p>
+
+            This online version is intended for educational
+            demonstrations using a model trained on synthetic
+            assessment data.
+
+            The recommendations and estimated probabilities
+            are not professionally validated career assessments
+            and should not be used as the sole basis for career
+            decisions.
+
         </p>
 
     </div>
@@ -519,40 +547,21 @@
 
         <p>{{ details.overview }}</p>
 
-    </div>
 
+        <div class="privacy-note">
 
-    <!-- PREDICTION SAVING STATUS -->
+            <p>
 
-    <div class="career-card history-section">
+                🔒 Your assessment has not been saved to a
+                database. Prediction history is disabled
+                in this public demonstration.
 
-        <h2>📋 Assessment History</h2>
+                You can save your report locally using the
+                PDF option below.
 
-        {% if history_saved is defined and history_saved %}
+            </p>
 
-            <div class="save-success">
-
-                ✅ Your assessment has been saved successfully!
-
-            </div>
-
-        {% else %}
-
-            <div class="save-info">
-
-                This assessment has not been saved.
-                Select the save option on the assessment
-                form when you want to keep a future result.
-
-            </div>
-
-        {% endif %}
-
-        <a href="/history" class="history-button">
-
-            📋 View Prediction History
-
-        </a>
+        </div>
 
     </div>
 
@@ -580,6 +589,7 @@
 
                 <div class="progress-fill"
                      data-width="{{ confidence|float }}">
+
                 </div>
 
             </div>
@@ -588,6 +598,7 @@
 
                 This is the Random Forest model's estimated
                 probability for the predicted career category.
+
                 It is not a guarantee of career suitability.
 
             </p>
@@ -660,6 +671,7 @@
 
                         <div class="ranking-fill"
                              data-width="{{ item.confidence|float }}">
+
                         </div>
 
                     </div>
@@ -682,6 +694,7 @@
 
                 These percentages are estimated model probabilities,
                 not confirmed measures of career suitability.
+
                 The percentages may not add up to 100%
                 because only the top three careers are displayed.
 
@@ -846,7 +859,7 @@
         <p class="confidence-note">
 
             Select "Save as PDF" in your browser's print dialog
-            to download the report.
+            to download the report to your device.
 
         </p>
 
@@ -865,7 +878,13 @@
 
         <p>
 
-            AI Student Career Recommendation System
+            CareerPath AI — Student Career Recommendation System
+
+        </p>
+
+        <p>
+
+            Developed by Kavinaya Sreya D S
 
         </p>
 

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -65,18 +64,10 @@
             color: #7c3aed;
         }
 
-        .history-link {
+        .demo-label {
             color: var(--primary-dark);
-            background: #eef2ff;
-            padding: 10px 18px;
-            border-radius: 9px;
-            text-decoration: none;
             font-size: 14px;
             font-weight: bold;
-        }
-
-        .history-link:hover {
-            background: #e0e7ff;
         }
 
 
@@ -184,6 +175,7 @@
         .progress-header {
             display: flex;
             justify-content: space-between;
+            gap: 10px;
             font-size: 13px;
             font-weight: bold;
             color: var(--primary-dark);
@@ -301,38 +293,46 @@
         }
 
 
-        /* SAVE ASSESSMENT */
+        /* PUBLIC DEMO NOTICE */
 
-        .save-option {
+        .privacy-notice {
             margin-top: 25px;
-            background: #f5f7ff;
-            border: 1px solid #c7d2fe;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
             border-radius: 12px;
             padding: 18px;
         }
 
-        .checkbox-label {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            font-size: 14px;
-            font-weight: bold;
-            color: var(--primary-dark);
-            cursor: pointer;
+        .privacy-notice h3 {
+            color: #166534;
+            margin-bottom: 8px;
+            font-size: 15px;
         }
 
-        .checkbox-label input {
-            width: 19px;
-            height: 19px;
-            flex-shrink: 0;
-            accent-color: var(--primary);
-            margin-top: 2px;
+        .privacy-notice p {
+            color: #166534;
+            font-size: 13px;
+            line-height: 1.7;
         }
 
-        .save-note {
-            font-size: 12px;
-            margin-top: 10px;
-            color: var(--muted);
+        .demo-notice {
+            margin-top: 18px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .demo-notice h3 {
+            color: #92400e;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .demo-notice p {
+            color: #92400e;
+            font-size: 13px;
+            line-height: 1.7;
         }
 
 
@@ -358,8 +358,7 @@
             filter: brightness(0.92);
         }
 
-        .submit-button:focus-visible,
-        .history-link:focus-visible {
+        .submit-button:focus-visible {
             outline: 3px solid #a5b4fc;
             outline-offset: 3px;
         }
@@ -372,6 +371,10 @@
             padding: 30px 15px;
             color: var(--muted);
             font-size: 13px;
+        }
+
+        footer p {
+            margin-bottom: 5px;
         }
 
 
@@ -403,9 +406,8 @@
                 font-size: 20px;
             }
 
-            .history-link {
+            .demo-label {
                 font-size: 12px;
-                padding: 9px 12px;
             }
 
             .container {
@@ -461,11 +463,11 @@
 
         </a>
 
-        <a href="/history" class="history-link">
+        <span class="demo-label">
 
-            Prediction History
+            Public Demo
 
-        </a>
+        </span>
 
     </div>
 
@@ -516,6 +518,7 @@
 
             </div>
 
+
             <div class="feature">
 
                 <h3>Personalized skill analysis</h3>
@@ -526,6 +529,7 @@
                 </p>
 
             </div>
+
 
             <div class="feature">
 
@@ -538,6 +542,7 @@
 
             </div>
 
+
             <div class="feature">
 
                 <h3>Learning roadmap</h3>
@@ -549,6 +554,7 @@
 
             </div>
 
+
             <div class="feature">
 
                 <h3>Downloadable report</h3>
@@ -558,6 +564,7 @@
                 </p>
 
             </div>
+
 
             <p class="limitation">
 
@@ -597,6 +604,7 @@
 
             </div>
 
+
             <progress id="assessment-progress"
                       value="0"
                       max="7"
@@ -625,7 +633,12 @@
 
                 <!-- SKILL QUESTIONS -->
 
-                <h3 class="section-title">Your skills</h3>
+                <h3 class="section-title">
+
+                    Your skills
+
+                </h3>
+
 
                 {% set skill_questions = [
 
@@ -640,6 +653,7 @@
                     ("analytical_thinking", "Analytical Thinking")
 
                 ] %}
+
 
                 {% for field_name, question in skill_questions %}
 
@@ -673,7 +687,12 @@
 
                 <!-- INTEREST QUESTIONS -->
 
-                <h3 class="section-title">Your interests</h3>
+                <h3 class="section-title">
+
+                    Your interests
+
+                </h3>
+
 
                 {% set interest_questions = [
 
@@ -682,6 +701,7 @@
                     ("design_interest", "Design Interest")
 
                 ] %}
+
 
                 {% for field_name, question in interest_questions %}
 
@@ -713,28 +733,43 @@
                 {% endfor %}
 
 
-                <!-- SAVE ASSESSMENT -->
+                <!-- PRIVACY NOTICE -->
 
-                <div class="save-option">
+                <div class="privacy-notice">
 
-                    <label class="checkbox-label"
-                           for="save_history">
+                    <h3>🔒 Assessment Privacy</h3>
 
-                        <input type="checkbox"
-                               id="save_history"
-                               name="save_history"
-                               value="yes">
+                    <p>
 
-                        Save this assessment to prediction history
+                        This public demo does not require your
+                        name, email address or personal account.
 
-                    </label>
+                        Your ratings are sent to the server to
+                        generate the recommendation, but the
+                        application does not save your assessment
+                        to a database.
 
-                    <p class="save-note">
+                    </p>
 
-                        Optional: Your ratings and recommendations
-                        will be saved in the local database.
-                        Anyone with access to this local application
-                        can view saved assessments.
+                </div>
+
+
+                <!-- SYNTHETIC DATA DISCLAIMER -->
+
+                <div class="demo-notice">
+
+                    <h3>About this demonstration</h3>
+
+                    <p>
+
+                        The online model is intended to be trained
+                        using synthetic demonstration data.
+
+                        Its recommendations are for educational
+                        purposes and career exploration only.
+
+                        They do not guarantee career suitability
+                        or real-world prediction accuracy.
 
                     </p>
 
@@ -763,7 +798,13 @@
 
 <footer>
 
-    CareerPath AI — Student Career Recommendation System
+    <p>
+        CareerPath AI — Student Career Recommendation System
+    </p>
+
+    <p>
+        Developed by Kavinaya Sreya D S
+    </p>
 
 </footer>
 
@@ -784,6 +825,7 @@
         "progress-text"
     );
 
+
     function updateProgress() {
 
         const completed = form.querySelectorAll(
@@ -797,9 +839,16 @@
 
     }
 
-    form.addEventListener("change", updateProgress);
 
-    window.addEventListener("pageshow", updateProgress);
+    form.addEventListener(
+        "change",
+        updateProgress
+    );
+
+    window.addEventListener(
+        "pageshow",
+        updateProgress
+    );
 
     updateProgress();
 

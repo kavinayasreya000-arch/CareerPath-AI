@@ -1,17 +1,12 @@
+import os
+from pathlib import Path
 
 from flask import Flask, render_template, request
 import joblib
 import pandas as pd
-import traceback
-from pathlib import Path
 
 from skill_gap import analyze_skill_gap
 from career_explainer import explain_prediction
-
-from database_manager import (
-    save_prediction,
-    get_prediction_history
-)
 
 
 # ==========================================
@@ -25,6 +20,12 @@ app = Flask(
     template_folder=str(BASE_DIR / "templates")
 )
 
+app.config["DEBUG"] = False
+
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+
+PUBLIC_DEMO = True
+
 
 # ==========================================
 # 2. LOAD MACHINE LEARNING MODEL
@@ -33,9 +34,9 @@ app = Flask(
 MODEL_PATH = BASE_DIR / "model" / "career_model.pkl"
 
 if not MODEL_PATH.exists():
-
     raise FileNotFoundError(
-        f"Model not found: {MODEL_PATH}"
+        "Trained model not found. "
+        "Run generate_demo_dataset.py and train_model.py first."
     )
 
 model_data = joblib.load(MODEL_PATH)
@@ -43,16 +44,49 @@ model_data = joblib.load(MODEL_PATH)
 model = model_data["model"]
 features = model_data["features"]
 
-print("Project location:", BASE_DIR)
-print("Model location:", MODEL_PATH)
-print("Features:", features)
+print("CareerPath AI model loaded successfully.")
+print("Public demo mode enabled.")
 print("Model type:", type(model).__name__)
-print("Model classes:", model.classes_)
-print("Supports predict_proba:", hasattr(model, "predict_proba"))
+print("Supported careers:", list(model.classes_))
 
 
 # ==========================================
-# 3. CAREER INFORMATION
+# 3. TEMPLATE SETTINGS
+# ==========================================
+
+@app.context_processor
+def inject_public_demo():
+    return {
+        "public_demo": PUBLIC_DEMO
+    }
+
+
+# ==========================================
+# 4. RESPONSE SECURITY HEADERS
+# ==========================================
+
+@app.after_request
+def add_response_headers(response):
+
+    response.headers["Cache-Control"] = (
+        "no-cache, no-store, must-revalidate"
+    )
+
+    response.headers["Pragma"] = "no-cache"
+
+    response.headers["Expires"] = "0"
+
+    response.headers["X-Content-Type-Options"] = "nosniff"
+
+    response.headers["X-Frame-Options"] = "DENY"
+
+    response.headers["Referrer-Policy"] = "no-referrer"
+
+    return response
+
+
+# ==========================================
+# 5. CAREER INFORMATION
 # ==========================================
 
 career_details = {
@@ -303,7 +337,7 @@ career_details = {
 
 
 # ==========================================
-# 4. DEFAULT CAREER DETAILS
+# 6. DEFAULT CAREER DETAILS
 # ==========================================
 
 default_details = {
@@ -358,7 +392,7 @@ default_details = {
 
 
 # ==========================================
-# 5. CAREER NAME MATCHING
+# 7. CAREER NAME MATCHING
 # ==========================================
 
 def get_career_details(career):
@@ -374,14 +408,13 @@ def get_career_details(career):
         )
 
         if normalized_name == normalized_career:
-
             return career_name, details
 
     return str(career), default_details
 
 
 # ==========================================
-# 6. PREDICTION CONFIDENCE
+# 8. PREDICTION CONFIDENCE
 # ==========================================
 
 def get_prediction_confidence(input_data, prediction):
@@ -389,7 +422,6 @@ def get_prediction_confidence(input_data, prediction):
     try:
 
         if not hasattr(model, "predict_proba"):
-
             return None
 
         probabilities = model.predict_proba(
@@ -399,22 +431,17 @@ def get_prediction_confidence(input_data, prediction):
         classes = list(model.classes_)
 
         predicted_index = next(
-
             (
                 index
                 for index, class_name in enumerate(classes)
-                if str(class_name).strip() == str(prediction).strip()
+                if str(class_name).strip()
+                == str(prediction).strip()
             ),
-
             None
-
         )
 
         if predicted_index is None:
-
-            raise ValueError(
-                "Predicted career was not found in model classes."
-            )
+            return None
 
         confidence = float(
             probabilities[predicted_index]
@@ -424,15 +451,15 @@ def get_prediction_confidence(input_data, prediction):
 
     except Exception:
 
-        print("ERROR calculating confidence:")
-
-        traceback.print_exc()
+        app.logger.warning(
+            "Unable to calculate prediction confidence."
+        )
 
         return None
 
 
 # ==========================================
-# 7. TOP THREE CAREER RECOMMENDATIONS
+# 9. TOP THREE CAREER RECOMMENDATIONS
 # ==========================================
 
 def get_top_careers(input_data):
@@ -440,7 +467,6 @@ def get_top_careers(input_data):
     try:
 
         if not hasattr(model, "predict_proba"):
-
             return []
 
         probabilities = model.predict_proba(
@@ -448,23 +474,16 @@ def get_top_careers(input_data):
         )[0]
 
         rankings = sorted(
-
             zip(model.classes_, probabilities),
-
             key=lambda item: item[1],
-
             reverse=True
-
         )
 
         top_careers = []
 
         for rank, (career, probability) in enumerate(
-
             rankings[:3],
-
             start=1
-
         ):
 
             top_careers.append({
@@ -484,31 +503,31 @@ def get_top_careers(input_data):
 
     except Exception:
 
-        print("ERROR calculating top careers:")
-
-        traceback.print_exc()
+        app.logger.warning(
+            "Unable to calculate top career recommendations."
+        )
 
         return []
 
 
 # ==========================================
-# 8. HOME PAGE
+# 10. HOME PAGE
 # ==========================================
 
 @app.route("/")
 def home():
 
-    return render_template("index.html")
+    return render_template(
+        "index.html"
+    )
 
 
 # ==========================================
-# 9. CAREER PREDICTION
+# 11. CAREER PREDICTION
 # ==========================================
 
 @app.route("/predict", methods=["POST"])
 def predict():
-
-    print("\n========== NEW PREDICTION ==========")
 
     try:
 
@@ -516,13 +535,17 @@ def predict():
 
 
         # Receive student ratings
+
         for feature in features:
 
             value = request.form.get(feature)
 
             if value is None or value.strip() == "":
 
-                return f"Missing input: {feature}", 400
+                return (
+                    f"Missing input: {feature}"
+                ), 400
+
 
             try:
 
@@ -530,278 +553,278 @@ def predict():
 
             except ValueError:
 
-                return f"Invalid rating for {feature}", 400
+                return (
+                    f"Invalid rating for {feature}"
+                ), 400
 
 
             # Validate ratings from 1 to 5
+
             if rating < 1 or rating > 5:
 
                 return (
-                    f"Rating for {feature} must be between 1 and 5."
+                    f"Rating for {feature} must be "
+                    "between 1 and 5."
                 ), 400
+
 
             student_data[feature] = rating
 
 
-        # Convert student data into DataFrame
+        # Convert ratings into a DataFrame
+
         input_data = pd.DataFrame(
-
             [student_data],
-
             columns=features
-
         )
 
-        print("\nStudent Input:")
-        print(input_data)
 
+        # Predict recommended career
 
-        # Predict career
-        prediction = model.predict(input_data)[0]
+        prediction = model.predict(
+            input_data
+        )[0]
 
         career = str(prediction).strip()
 
 
-        # Calculate prediction confidence
+        # Calculate confidence
+
         confidence = get_prediction_confidence(
-
             input_data,
-
             prediction
-
         )
 
 
-        # Get career details
-        career, details = get_career_details(career)
+        # Load career information
+
+        career, details = get_career_details(
+            career
+        )
 
 
         # Calculate top three career recommendations
-        top_careers = get_top_careers(input_data)
 
-
-        # Personalized skill gap analysis
-        skill_gap_results = analyze_skill_gap(
-
-            student_data,
-
-            career
-
+        top_careers = get_top_careers(
+            input_data
         )
 
 
-        # ======================================
-        # EXPLAINABLE AI ANALYSIS
-        # ======================================
+        # Personalized skill gap analysis
+
+        skill_gap_results = analyze_skill_gap(
+            student_data,
+            career
+        )
+
+
+        # Explainable AI analysis
 
         try:
 
             career_explanations = explain_prediction(
-
                 model,
-
                 input_data,
-
                 prediction
-
             )
-
-            print("\nExplainable AI Analysis:")
-
-            for item in career_explanations:
-
-                print(
-
-                    f"{item['skill']}: "
-
-                    f"Sensitivity={item['sensitivity']} "
-
-                    "percentage points"
-
-                )
 
         except Exception:
 
-            print("ERROR during explainable AI analysis:")
-
-            traceback.print_exc()
+            app.logger.warning(
+                "Unable to generate career explanation."
+            )
 
             career_explanations = []
 
 
-        # Print personalized skill gap analysis
-        print("\nPersonalized Skill Gap Analysis:")
+        # ======================================
+        # PUBLIC DEMO PRIVACY
+        # ======================================
 
-        for item in skill_gap_results:
+        # Assessments are never saved to the database
+        # in this deployment version.
+        #
+        # The save_history form value is intentionally
+        # ignored, even if a visitor submits it manually.
 
-            print(
-
-                f"{item['skill']}: "
-
-                f"Current={item['current']}, "
-
-                f"Target={item['target']}, "
-
-                f"Gap={item['gap']}"
-
-            )
-
-
-        # Print prediction details
-        print("\nPredicted Career:", career)
-
-        print("Confidence:", confidence)
-
-
-        # Print top three career recommendations
-        print("\nTop 3 Career Recommendations:")
-
-        for item in top_careers:
-
-            print(
-
-                f"{item['rank']}. "
-
-                f"{item['career']} - "
-
-                f"{item['confidence']:.2f}%"
-
-            )
-
-
-        # Save prediction only when requested
         history_saved = False
 
-        if request.form.get("save_history") == "yes":
 
-            record_id = save_prediction(
+        # Display the complete results page
 
-                student_data,
+        return render_template(
 
-                career,
+            "result.html",
 
-                confidence,
+            career=career,
 
-                top_careers
+            details=details,
 
-            )
+            confidence=confidence,
 
-            history_saved = True
+            top_careers=top_careers,
 
-            print("\nPrediction saved successfully!")
+            skill_gap_results=skill_gap_results,
 
-            print("Record ID:", record_id)
+            history_saved=history_saved,
 
-
-        # Display the complete result page
-        response = app.make_response(
-
-            render_template(
-
-                "result.html",
-
-                career=career,
-
-                details=details,
-
-                confidence=confidence,
-
-                top_careers=top_careers,
-
-                skill_gap_results=skill_gap_results,
-
-                history_saved=history_saved,
-
-                career_explanations=career_explanations
-
-            )
+            career_explanations=career_explanations
 
         )
-
-
-        # Prevent previous results from being cached
-        response.headers["Cache-Control"] = (
-
-            "no-cache, no-store, must-revalidate"
-
-        )
-
-        response.headers["Pragma"] = "no-cache"
-
-        response.headers["Expires"] = "0"
-
-        return response
 
 
     except Exception:
 
-        print("ERROR during prediction:")
-
-        traceback.print_exc()
+        app.logger.warning(
+            "An error occurred during career prediction."
+        )
 
         return (
 
             "Something went wrong during career prediction. "
-
-            "Please check the VS Code terminal."
+            "Please try again."
 
         ), 500
 
 
 # ==========================================
-# 10. PREDICTION HISTORY PAGE
+# 12. PREDICTION HISTORY DISABLED
 # ==========================================
 
 @app.route("/history")
 def history():
 
-    try:
+    return (
 
-        records = get_prediction_history()
+        """
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport"
+                  content="width=device-width, initial-scale=1.0">
 
-        response = app.make_response(
+            <title>CareerPath AI - Public Demo</title>
 
-            render_template(
+            <style>
 
-                "history.html",
+                body {
+                    font-family: Arial, sans-serif;
+                    background: #f0f4ff;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    min-height: 100vh;
+                    margin: 0;
+                    padding: 20px;
+                    box-sizing: border-box;
+                }
 
-                records=records
+                .card {
+                    background: white;
+                    max-width: 550px;
+                    padding: 35px;
+                    border-radius: 20px;
+                    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+                    text-align: center;
+                }
 
-            )
+                h1 {
+                    color: #4338ca;
+                }
 
-        )
+                p {
+                    color: #526078;
+                    line-height: 1.7;
+                }
 
-        response.headers["Cache-Control"] = "no-store"
+                a {
+                    display: inline-block;
+                    background: #4f46e5;
+                    color: white;
+                    padding: 14px 25px;
+                    border-radius: 8px;
+                    text-decoration: none;
+                    margin-top: 15px;
+                }
 
-        return response
+            </style>
 
-    except Exception:
+        </head>
 
-        print("ERROR loading prediction history:")
+        <body>
 
-        traceback.print_exc()
+            <div class="card">
 
-        return (
+                <h1>🔒 Prediction History Disabled</h1>
 
-            "Unable to load prediction history. "
+                <p>
+                    Prediction history is unavailable in the
+                    public demonstration version of CareerPath AI.
+                </p>
 
-            "Please check the VS Code terminal."
+                <p>
+                    Your assessment is not saved by this
+                    application.
+                </p>
 
-        ), 500
+                <a href="/">Return to Career Assessment</a>
+
+            </div>
+
+        </body>
+        </html>
+        """
+
+    ), 403
 
 
 # ==========================================
-# 11. RUN FLASK APPLICATION
+# 13. HEALTH CHECK FOR HOSTING
+# ==========================================
+
+@app.route("/health")
+def health():
+
+    return {
+
+        "status": "healthy",
+
+        "application": "CareerPath AI",
+
+        "mode": "public_demo"
+
+    }, 200
+
+
+# ==========================================
+# 14. REQUEST SIZE ERROR
+# ==========================================
+
+@app.errorhandler(413)
+def request_too_large(error):
+
+    return "Request is too large.", 413
+
+
+# ==========================================
+# 15. RUN FLASK APPLICATION LOCALLY
 # ==========================================
 
 if __name__ == "__main__":
 
+    port = int(
+        os.environ.get("PORT", "5002")
+    )
+
     app.run(
 
-        debug=True,
+        host="127.0.0.1",
 
-        use_reloader=False,
+        port=port,
 
-        port=5002
+        debug=False,
+
+        use_reloader=False
 
     )
